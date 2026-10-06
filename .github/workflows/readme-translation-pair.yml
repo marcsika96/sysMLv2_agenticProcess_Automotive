@@ -1,0 +1,45 @@
+name: README translation pair
+
+on:
+  pull_request:
+    paths:
+      - README.md
+      - raw_hun_README.md
+
+jobs:
+  translation-pair:
+    name: Check README translation pair
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require both README files to change together
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          changed_files=$(git diff --name-only "$PR_BASE_SHA...$PR_HEAD_SHA")
+
+          english_changed=false
+          hungarian_changed=false
+
+          while IFS= read -r file; do
+            if [[ "$file" == "README.md" ]]; then
+              english_changed=true
+            elif [[ "$file" == "raw_hun_README.md" ]]; then
+              hungarian_changed=true
+            fi
+          done <<< "$changed_files"
+
+          if [[ "$english_changed" != "$hungarian_changed" ]]; then
+            echo "::error::README.md and raw_hun_README.md must be changed together."
+            echo "Please update and review both the English and Hungarian versions."
+            exit 1
+          fi
+
+          echo "Both README files changed, or neither did."

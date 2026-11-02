@@ -42,7 +42,3 @@ Akkor a modell hirtelen központi támogató szerepbe kerülne a fejlesztés/ter
 
 **A harmadik lépésben** pedig definiálnám hogyan kell deployolni ezeket az ágenseket, megadnám hogy milyen formátumú adatra van szükségük, azt hogyan lehet előállítani a leggyakrabban használt nagyvállalati eszközökből.  
 
-
-
-
-

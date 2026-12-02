@@ -1,0 +1,4 @@
+# Only the Apps Script files are uploaded to Google, not the dashboard.
+**/**
+!submissions.gs
+!appsscript.json

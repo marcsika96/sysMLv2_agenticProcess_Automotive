@@ -27,13 +27,24 @@ Open the page, send a test entry with each form and check that a row appears in 
 
 If you change the script later, deploy it with **Deploy > Manage deployments > Edit > Version: New version**. This keeps the same URL.
 
+### Current setup (done with clasp)
+
+The sheet "Painpoint submissions" and its script were created with Google’s `clasp` tool. `appsscript.json` holds the web-app settings (runs as the owner, anyone may send), `.claspignore` makes sure only `submissions.gs` and `appsscript.json` are uploaded, and `.clasp.json` (the script ID) is git-ignored. To update the script from this folder, keeping the same URL:
+
+```bash
+npx @google/clasp push
+npx @google/clasp update-deployment AKfycbyrmh4nZ6MqqcMU2crxLbL8-dvbxRKaAGpUnJr_LF88EeaTttCf_RGpjsDof9Sy_A3buw
+```
+
+On Windows, run these from a path with an uppercase drive letter (`C:...`); with `c:...` clasp wrongly reports the folder as a symlink. The first time, log in with `npx @google/clasp login`.
+
 ## 3. Publish on GitHub Pages
 
-1. In the repository on GitHub, open **Settings > Pages**. Under **Source**, choose **GitHub Actions**.
+1. In the repository on GitHub, open **Settings > Pages**. Under **Source**, choose **GitHub Actions**. (Done: Pages is on for this repository.)
 2. Push to `main`. The workflow [.github/workflows/pages.yml](../.github/workflows/pages.yml) publishes only `dashboard.html` (as `index.html`) and `painpoints.csv`. The rest of the repository is not published.
-3. The page is at `https://<your-user>.github.io/<repository-name>/`.
+3. The page is at https://marcsika96.github.io/sysMLv2_agenticProcess_Automotive/.
 
-The repository is private. GitHub Pages for a private repository needs a paid GitHub plan (Pro or higher), and the published page is public either way.
+The repository is public, so everything committed is readable on GitHub. Keep submissions and company names in the private Google Sheet only; never commit them.
 
 ## 4. Adding reviewed entries to the ranking
 

@@ -1,1 +1,4 @@
 not_needed/
+
+# clasp project file (holds the Apps Script ID)
+pain_point_dashboard/.clasp.json

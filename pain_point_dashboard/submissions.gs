@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */  // Asks only for access to this one spreadsheet, not all of the owner's files.
 // Google Apps Script: receives entries from the two forms in dashboard.html and appends
 // them as rows to the spreadsheet this script is bound to, one tab per form.
 // Setup: see SETUP.md. Deploy as a web app (Execute as: Me, Who has access: Anyone).
@@ -73,6 +74,12 @@ function doPost(e) {
     lock.releaseLock();
   }
   return reply({ ok: true });
+}
+
+// Run once from the Apps Script editor after deploying: it triggers Google's permission
+// prompt (needed before the web app can write) and creates both tabs with their headers.
+function setup() {
+  for (const key in FORMS) getSheet(FORMS[key]);
 }
 
 function getSheet(form) {

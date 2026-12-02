@@ -34,6 +34,8 @@ Then the model would suddenly take on a central supporting role during developme
 
 **As a preliminary step,** I would compile a list of the tools used by automotive companies operating in Hungary to demonstrate the relevance of my work.
 
+**Mapping**: I will compile a collection based on industrial experience, in which I will identify a set of processes where information was lacking for decision-making or effective progress. I will also specify what the missing information was and describe how I envision a view that could represent it. I will also make recommendations on the most practical way to make that information available to those involved in the process.
+
 **The first step** would be to define a minimal system model that, in my opinion, is sufficient for most automotive industry participants—after all, we don’t want to store an unnecessary amount of data in the system model; let’s stick to what’s just enough.
 I would like to define this methodology by identifying the views that must be generated from the model—for both users and auditors.
 

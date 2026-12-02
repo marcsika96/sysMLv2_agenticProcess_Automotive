@@ -35,6 +35,8 @@ Akkor a modell hirtelen központi támogató szerepbe kerülne a fejlesztés/ter
 
 **Nulladik lépésben**  összegyűjteném hogy a magyarországon jelen lévő autóipari vállaltok milyen toolokat használnak, hogy ezzel bizonyítsam a munkám relevanciáját.
 
+**Feltérképezés** készíteni fogok egy gyűjteményt ipari tapasztalatok alapján, ahol megnevezek egy folyamat halmazt, amelyben információ hiányzott a döntéshez, vagy az effektív haladáshoz. Megnevezem továbbá hogy mi volt a hiányzó információ, és hogy képzelem el a nézetet ami tudná azt reprezentálni. Javaslatokat teszek arra is hogy milyen formán lett volna praktikus az adott információt elérhetővé tenni a folyamat résztvevőinek számára.
+
 **Az első lépés** az volna hogy egy minimális rendszermodellt definiáljak ami véleményem szerint elegendő a legtöbb autóipari részvevő számára - hiszen nem akarjuk azt sem hogy a rendszermodellben feleslegesen sok dolgot tároljunk, maradjunk annál ami éppen elég. 
 -ezt a módszertant az alapján szeretném meghatározni hogy definiálom mik azok a nézetek amik a modellből mindenképp elő kell hogy álljanak - a felhasználók és az auditorok számára.
 

@@ -1,238 +1,255 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pain-point dashboard (hypothetical data)</title>
+<title>Kérlek, segíts a szakdolgozatomban!</title>
 <style>
-  :root { --ink:#1d2733; --muted:#5f6b7a; --line:#dde3ea; --bg:#f5f7fa; --accent:#1f5fa8; }
+  /* Drafting sheet: graphite linework on cool film, one redline for time lost. */
+  :root {
+    color-scheme: light;
+    --sheet: #eef2f3;
+    --panel: #ffffff;
+    --ink: #1f2a30;
+    --pencil: #5d6b72;
+    --rule: #d3dbde;
+    --frame: #7f8f97;
+    --redline: #b42318;
+    --redline-soft: #f6dcd8;
+    --on-redline: #ffffff;
+    --font: "Bahnschrift", "DIN Alternate", "D-DIN", "Barlow", system-ui, sans-serif;
+    --font-narrow: "Bahnschrift SemiCondensed", "Bahnschrift", "DIN Condensed", "Barlow Semi Condensed", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --sheet: #11181b;
+      --panel: #182126;
+      --ink: #e4eaec;
+      --pencil: #9aa8ae;
+      --rule: #2c3a41;
+      --frame: #5b6d75;
+      --redline: #f26b5b;
+      --redline-soft: #3a2220;
+      --on-redline: #1a0c0a;
+    }
+  }
+
   * { box-sizing: border-box; }
-  body { margin:0; font:14px/1.45 system-ui, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:#fff; border-bottom:1px solid var(--line); padding:16px 24px; }
-  h1 { margin:0 0 4px; font-size:20px; }
-  h2 { margin:0 0 10px; font-size:16px; }
-  .sub { color:var(--muted); }
-  .banner { background:#fff3cd; border:1px solid #f0d98a; color:#6b5200; padding:8px 24px; font-weight:600; }
-  main { padding:20px 24px; display:grid; gap:20px; max-width:1300px; margin:0 auto; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; overflow-x:auto; }
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
-  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
-  .kpi b { display:block; font-size:24px; }
-  .kpi span { color:var(--muted); }
-  .controls { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
-  label { color:var(--muted); }
-  select, input[type=file] { font:inherit; margin-left:6px; }
-  table { border-collapse:collapse; width:100%; }
-  th, td { padding:6px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
-  thead th { cursor:pointer; user-select:none; white-space:nowrap; background:#fafbfc; position:sticky; top:0; z-index:1; box-shadow:0 1px 0 var(--line); }
-  #rankScroll { overflow-y:auto; }
-  thead th.sorted::after { content:" \25BE"; }
-  thead th.sorted.asc::after { content:" \25B4"; }
-  tr.row { cursor:pointer; }
-  tr.row:hover { background:#f0f5fb; }
-  tr.detail td { background:#fafbfc; color:var(--muted); }
-  tr.detail dl { margin:0; display:grid; grid-template-columns:170px 1fr; gap:4px 12px; }
-  tr.detail dt { font-weight:600; color:var(--ink); }
-  tr.detail dd { margin:0; }
-  .num { text-align:right; font-variant-numeric:tabular-nums; }
-  .bar { background:#e6edf6; border-radius:3px; height:10px; min-width:80px; }
-  .bar i { display:block; height:100%; background:var(--accent); border-radius:3px; }
-  .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:#eef1f5; }
-  .tag.lit { background:#dff1e2; color:#1e5b2d; }
-  .pies { display:grid; grid-template-columns:repeat(auto-fit, minmax(440px, 1fr)); gap:32px; }
-  .pieWrap { display:flex; flex-wrap:wrap; gap:20px; align-items:center; }
-  .pieWrap svg { width:170px; height:170px; flex:none; }
-  .pieWrap .ctr { font-size:7px; font-weight:700; fill:var(--ink); text-anchor:middle; }
-  .pieWrap .ctr2 { font-size:3px; fill:var(--muted); text-anchor:middle; }
-  .legend { display:grid; gap:6px; }
-  .legend div { display:grid; grid-template-columns:14px 1fr auto auto; gap:10px; align-items:center; }
-  .legend i { width:14px; height:14px; border-radius:3px; display:block; }
-  .legend .n { font-variant-numeric:tabular-nums; text-align:right; min-width:60px; color:var(--muted); }
-  .themes .t { display:grid; grid-template-columns:260px 1fr; gap:12px; align-items:center; padding:5px 0; }
-  .themes .bar { height:16px; }
-  .note { color:var(--muted); font-size:12px; margin-top:8px; }
-  header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
-  button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid var(--accent); background:#fff; color:var(--accent); cursor:pointer; }
-  button.primary { background:var(--accent); color:#fff; }
-  button:hover { filter:brightness(0.95); }
-  .tag.contrib { background:#e7defa; color:#4a2a8a; }
-  dialog { border:1px solid var(--line); border-radius:10px; padding:0; width:min(720px, 94vw); max-height:92vh; }
-  dialog::backdrop { background:rgba(20,30,45,.45); }
-  dialog form { padding:0 24px 20px; display:grid; gap:12px; }
-  .dlgHead { position:sticky; top:0; z-index:1; background:#fff; display:flex; justify-content:space-between; align-items:center; padding:16px 0 8px; border-bottom:1px solid var(--line); }
-  .dlgHead h2 { margin:0; }
-  button.close { border:none; background:transparent; color:var(--muted); font-size:28px; line-height:1; padding:0 6px; }
-  button.close:hover { color:var(--ink); }
-  dialog .warn { background:#fff3cd; border:1px solid #f0d98a; color:#6b5200; padding:8px 12px; border-radius:6px; font-size:13px; }
-  .field { display:grid; gap:3px; }
-  .field > span { font-weight:600; }
-  .field small { color:var(--muted); font-weight:400; }
-  .field input, .field select, .field textarea { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; margin:0; width:100%; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-  .actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; align-items:center; }
-  #formMsg { color:#1e5b2d; font-size:13px; margin-right:auto; }
-  @media (max-width:600px) { .grid2, .grid3 { grid-template-columns:1fr; } }
+  body { margin: 0; background: var(--sheet); color: var(--ink); font: 15px/1.5 var(--font); }
+  .page { max-width: 1120px; margin: 0 auto; padding: 40px 28px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* Hero */
+  .hero { display: grid; gap: 12px; }
+  .hero h1 { margin: 0 0 4px; font: 700 48px/1.02 var(--font-narrow); letter-spacing: -0.005em; }
+  .hero .goal { margin: 0; max-width: 72ch; font-size: 16px; }
+  .hero .goal.wide { max-width: none; }
+  .ask { display: grid; grid-template-columns: minmax(0, 72ch) 230px; justify-content: start; gap: 12px 48px; align-items: center; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .ask .cta { white-space: nowrap; width: 100%; }
+  .summary { margin: 0; max-width: 80ch; font-size: 16px; }
+  .summary b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .summary .gap { color: var(--redline); font-weight: 600; }
+
+  .banner { border-left: 4px solid var(--redline); background: var(--redline-soft); padding: 10px 14px; font-weight: 600; }
+
+  /* Ranking */
+  .ranking h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; font-weight: 600; }
+  .ranking-note { margin: 10px 0 0; color: var(--pencil); font-size: 13px; }
+
+  #rankScroll { overflow: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+  thead th { position: sticky; top: 0; z-index: 1; background: var(--sheet); box-shadow: inset 0 -1px 0 var(--frame);
+             font: 600 13px/1.3 var(--font-narrow); color: var(--pencil); white-space: nowrap; }
+  thead th button { all: unset; cursor: pointer; }
+  thead th button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  thead th[aria-sort="descending"] button::after { content: " \25BE"; }
+  thead th[aria-sort="ascending"] button::after { content: " \25B4"; }
+  tbody tr.row { cursor: pointer; }
+  tbody tr.row:hover td { background: color-mix(in srgb, var(--rule) 35%, transparent); }
+  tbody tr.row[aria-expanded="true"] td { border-bottom-color: transparent; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rank { color: var(--pencil); width: 2.5em; }
+  .pid { color: var(--pencil); white-space: nowrap; }
+  .proc { font-weight: 600; min-width: 140px; }
+  .step { min-width: 120px; }
+  .text { min-width: 160px; }
+  .hours { min-width: 150px; }
+  .hrs { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; align-items: center; }
+  .hrs .val { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .bar { height: 6px; }
+  .bar { display: block; }
+  .bar i { display: block; height: 100%; background: var(--redline); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .muted { color: var(--pencil); }
+  td.empty { padding: 28px 20px; color: var(--pencil); cursor: default; border: 1px dashed var(--frame); }
+
+  /* Expanded row: delivery recommendation and context. */
+  tr.detail td { padding: 2px 10px 18px; }
+  .context { display: grid; grid-template-columns: max-content minmax(0, 60ch); gap: 4px 16px; margin: 0; font-size: 14px; }
+  .context dt { margin: 0; padding-top: 1px; font: 600 13px/1.3 var(--font-narrow); color: var(--pencil); }
+  .context dd { margin: 0; }
+  .context .key { font-size: 15px; font-weight: 600; }
+
+
+  /* Buttons and form */
+  button { font: inherit; }
+  .btn { padding: 9px 16px; border: 1px solid var(--ink); border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer; font-weight: 600; }
+  .btn:hover { background: color-mix(in srgb, var(--rule) 45%, transparent); }
+  .btn.primary { background: var(--redline); border-color: var(--redline); color: var(--on-redline); }
+  .btn.primary:hover { background: color-mix(in srgb, var(--redline) 88%, var(--ink)); }
+  .cta { padding: 12px 22px; font-size: 16px; }
+
+  dialog { padding: 0; border: 1px solid var(--frame); background: var(--panel); color: var(--ink); width: min(760px, 94vw); max-height: 92vh; }
+  dialog::backdrop { background: rgba(17, 24, 27, .55); }
+  .dlgHead { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; background: var(--panel); }
+  .dlgHead h2 { margin: 0; padding: 18px 24px 6px; font-size: 20px; line-height: 1.25; font-weight: 600; }
+  button.close { border: none; background: transparent; color: var(--pencil); font-size: 28px; line-height: 1; padding: 4px 12px; cursor: pointer; }
+  button.close:hover { color: var(--ink); }
+  dialog form { padding: 8px 24px 22px; display: grid; gap: 14px; }
+  .intro { margin: 0; color: var(--pencil); }
+  .warn { margin: 0; border-left: 4px solid var(--redline); background: var(--redline-soft); padding: 8px 12px; font-size: 14px; }
+  .field { display: grid; gap: 4px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
+  .field > span { font-weight: 600; }
+  .field small { color: var(--pencil); font-weight: 400; }
+  .field input, .field select, .field textarea { font: inherit; padding: 7px 9px; border: 1px solid var(--frame); border-radius: 4px; background: var(--panel); color: var(--ink); width: 100%; margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
+  .formMsg { margin-right: auto; font-size: 14px; font-weight: 600; }
+  .formMsg.error { color: var(--redline); }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .formNote { margin: 0; color: var(--pencil); font-size: 13px; }
+
+  @media (max-width: 760px) {
+    .page { padding: 24px 16px 48px; }
+    .hero h1 { font-size: 34px; }
+    .ask { grid-template-columns: minmax(0, 1fr); }
+    .pair { grid-template-columns: 1fr; }
+    #rank thead { display: none; }
+    #rank, #rank tbody, #rank tr, #rank td { display: block; width: 100%; }
+    #rank tr.row { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    #rank tr.row[aria-expanded="true"] { border-bottom-color: transparent; }
+    #rank td { border: none; padding: 2px 0; min-width: 0; text-align: left; }
+    #rank td.rank, #rank td.pid { display: inline-block; width: auto; margin-right: 8px; }
+    #rank td.rank::before { content: "#"; }
+    #rank td.proc { padding-bottom: 6px; }
+    #rank td[data-label]::before { content: attr(data-label); display: block; font: 600 12px/1.3 var(--font-narrow); color: var(--pencil); }
+    #rank .hours { max-width: 260px; }
+    #rank .hrs { grid-template-columns: auto minmax(0, 1fr); }
+    #rank tr.detail { padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+    #rank tr.detail td:first-child { display: none; }
+    #rank tr.detail td { padding: 4px 0 0; }
+    .context { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .context dd { margin-bottom: 8px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>Where systems design engineers lose time</h1>
-    <div class="sub">Qualitative pain-point overview &mdash; ranked by priority score = occurrences/month &times; hours/participant &times; people &times; error cost (1&ndash;5)</div>
-  </div>
-  <button class="primary" id="openContribute" type="button">+ Contribute a pain point</button>
-</header>
-<div class="banner">HYPOTHETICAL DATA &mdash; illustrative figures, not interview results. Replace with real, anonymised interview data before sharing.</div>
+<div class="page">
+  <header class="hero">
+    <h1>Kérlek, segíts a szakdolgozatomban!</h1>
+    <p class="goal wide">A szakdolgozat célja az, hogy ágensekkel megtámogassa a rendszertervező mérnököket, így elérve, hogy a rendszermodell szerkeztése ne legyen végtelen overhead, és a modell alapú információ minden szükséges pillanatban, megfelelő formátumban automatikusan rendelkezésre álljon.</p>
+    <!-- Each request: the owner's paragraph with its button beside it. -->
+    <div class="ask">
+      <p class="goal">Szeretném összegyűjteném hogy a Magyarországon jelen lévő rendszertervezéssel foglalkozó vállaltok milyen toolokat használnak, hogy ezzel bizonyítsam a munkám relevanciáját.</p>
+      <button class="btn cta" id="openTech" type="button">Tech stack megadása</button>
+    </div>
+    <div class="ask">
+      <p class="goal">Készíteni szeretnék egy gyűjteményt ipari tapasztalatok alapján, ami megnevez egy folyamat halmazt, amelyben egy jó rendszermodellből, vagy követelményekből generálható információ hiányzott/folyamatosan hiányzik az effektív döntéshozáshoz/haladáshoz és előállítása jelenleg hosszadalmas kétkezi munka.</p>
+      <button class="btn primary cta" id="openContribute" type="button">Painpoint hozzáadása</button>
+    </div>
+  </header>
 
-<main>
-  <section class="kpis" id="kpis"></section>
+  <div class="banner" id="banner" hidden>Ezek a sorok kitaláltak: szemléltető adatok, nem interjúeredmények és nem saját tapasztalatok. Ne mutasd be őket eredményként.</div>
 
-  <section class="card controls">
-    <label>Company type
-      <select id="fCompany"></select>
-    </label>
-    <label>Evidence
-      <select id="fEvidence"></select>
-    </label>
-    <label>Load CSV
-      <input type="file" id="file" accept=".csv,text/csv">
-    </label>
-  </section>
+  <p class="summary" id="summary"></p>
 
-  <section class="card">
-    <h2>Ranked pain points</h2>
+  <section class="ranking" aria-labelledby="rankTitle">
+    <h2 id="rankTitle">Rangsor a havonta elvesztett órák alapján</h2>
     <div id="rankScroll"><table id="rank"></table></div>
-    <div class="note">Click a column to sort, click a row for details.</div>
+    <p class="ranking-note">Az órák havonta értendők: a beküldő saját ideje, illetve ha megadta, a teljes vállalaté. Oszlopra kattintva rendezhetsz, sorra kattintva megjelenik, hogyan lenne jó megkapni az információt, és kiknek a munkaidejét érinti.</p>
   </section>
+</div>
 
-  <section class="card">
-    <div class="pies">
-      <div>
-        <h2>Pain points by lifecycle phase</h2>
-        <div class="pieWrap" id="pie"></div>
-      </div>
-      <div>
-        <h2>Pain points by contributor role</h2>
-        <div class="pieWrap" id="pieRole"></div>
-      </div>
-    </div>
-    <div class="note">Number of reported pain points per slice (follows the filters above). Hover a slice for details.</div>
-  </section>
-
-  <section class="card themes">
-    <h2>Missing inputs by theme</h2>
-    <div class="sub">What engineers keep missing, grouped by kind. The longer the bar, the more working time and risk this missing input causes in total.</div>
-    <div id="themes"></div>
-    <div class="note">How to read: each bar adds up the time lost (how often, how long, how many people) and the cost of errors for all pain points in that group. Bars are relative to the longest one, so only the order and the proportions matter, not an exact value.</div>
-  </section>
-</main>
-
-<dialog id="contribute">
+<dialog id="contribute" aria-labelledby="dlgTitle">
+  <div class="dlgHead">
+    <h2 id="dlgTitle">Painpoint hozzáadása</h2>
+    <button type="button" class="close" id="cX" aria-label="Bezárás">&times;</button>
+  </div>
   <form id="cForm" method="dialog">
-    <div class="dlgHead">
-      <h2>Contribute a pain point</h2>
-      <button type="button" class="close" id="cX" aria-label="Close">&times;</button>
-    </div>
-    <div class="sub">Is your biggest time-loss missing from the list? Describe it here.</div>
-    <div class="warn">Please do not include confidential information, project names, product names or personal names. Contributions are used only in anonymised, aggregated form.</div>
+    <p class="intro">Írj le egy folyamatlépést, ahol rendszeresen hiányzott valamilyen információ.</p>
+    <p class="warn">Ne írj bele bizalmas információt, se projekt-, termék- vagy személyneveket. A painpointokat csak anonimizálva, összesítve használom fel.</p>
 
-    <label class="field"><span>Process or activity where time is lost *</span>
-      <input name="process" required maxlength="160" placeholder="e.g. Updating the interface specification after a signal change">
+    <label class="field"><span>Process</span>
+      <input name="process" autofocus maxlength="160" placeholder="pl. Interfészváltozás koordinálása">
     </label>
-
-    <div class="grid2">
-      <label class="field"><span>Your role *</span>
-        <select name="role" required id="cRole"></select>
-      </label>
-      <label class="field"><span>Company type *</span>
-        <select name="company_type" required>
-          <option value="">Select...</option><option>OEM</option><option>Tier-1</option><option>Tier-2 or lower</option>
-          <option>Engineering service provider</option><option>Other</option>
-        </select>
-      </label>
-    </div>
-
-    <div class="grid2">
-      <label class="field"><span>Lifecycle phase *</span>
-        <select name="lifecycle_phase" required id="cPhase"></select>
-      </label>
-      <label class="field"><span>Related meeting or activity</span>
-        <input name="related_meeting" maxlength="120" placeholder="e.g. Change Control Board, PI Planning">
-      </label>
+    <label class="field"><span>Pontos process-step</span>
+      <input name="process_step" maxlength="160" placeholder="pl. Weekly CCB meeting; Requirements review; Architektúra Acquisition with Customer">
+    </label>
+    <label class="field"><span>Milyen információ/view hiányzott</span>
+      <textarea name="missing_input" rows="2" maxlength="300" placeholder="pl. A rendszer arcihtektúrának egy leegyszerűsített verziója amit lehet managereknek prezentálni"></textarea>
+    </label>
+    <label class="field"><span>Hogy lenne jó megkapni az információt?</span>
+      <textarea name="delivery_recommendation" rows="2" maxlength="400" placeholder="pl. A view linkje a meeting meghívóba; Jira-komment a ticketre; Frissüljön egy követett confluence page"></textarea>
+    </label>
+    <label class="field"><span>Kinek a munkaidejét érinti direkten?</span>
+      <input name="affected_people" maxlength="160" placeholder="pl. 5 product owner + 1 product manager + 1 system engineer">
+    </label>
+    <div class="pair">
+    <label class="field"><span>Hány óra havonta neked</span>
+      <input name="hours_monthly" type="number" min="0" step="0.5">
+    </label>
+    <label class="field"><span>Hány óra havonta, a teljes vállalatnak</span>
+      <input name="hours_monthly_company" type="number" min="0" step="1">
+    </label>
     </div>
 
-    <div class="grid3">
-      <label class="field"><span>How often per month? *</span>
-        <input name="occurrences_per_month" type="number" min="0" step="0.1" required>
-      </label>
-      <label class="field"><span>Hours per participant *</span>
-        <input name="hours_per_participant" type="number" min="0" step="0.5" required>
-      </label>
-      <label class="field"><span>People involved *</span>
-        <input name="people_involved" type="number" min="1" step="1" required>
-      </label>
-    </div>
-
-    <label class="field"><span>Cost of getting it wrong *</span>
-      <select name="error_cost_1_5" required>
-        <option value="">Select...</option>
-        <option value="1">1 - negligible</option><option value="2">2 - minor rework</option>
-        <option value="3">3 - noticeable delay or cost</option><option value="4">4 - major rework or dispute</option>
-        <option value="5">5 - safety, compliance or contractual impact</option>
-      </select>
-    </label>
-
-    <label class="field"><span>What input or information is missing? *</span>
-      <textarea name="missing_input" required rows="2" maxlength="300"></textarea>
-    </label>
-    <label class="field"><span>Kind of missing input</span>
-      <select name="missing_input_theme" id="cTheme"></select>
-    </label>
-    <label class="field"><span>What do you do today as a workaround?</span>
-      <textarea name="current_workaround" rows="2" maxlength="300"></textarea>
-    </label>
-    <label class="field"><span>What happens as a consequence?</span>
-      <textarea name="consequence" rows="2" maxlength="300"></textarea>
-    </label>
-
-    <label><input type="checkbox" name="consent" required> I agree that this contribution may be used anonymously in aggregated results.</label>
+    <!-- Spam trap: hidden from people, bots tend to fill it in. Entries with it filled are dropped. -->
+    <label class="hp" aria-hidden="true">Weboldal <input name="website" tabindex="-1" autocomplete="off"></label>
 
     <div class="actions">
-      <span id="formMsg"></span>
-      <button type="button" id="cCancel">Close</button>
-      <button type="button" id="cPreview">Preview on dashboard</button>
-      <button type="button" id="cCopy">Copy CSV row</button>
-      <button type="button" id="cDownload">Download CSV</button>
-      <button type="button" class="primary" id="cMail">Send by email</button>
+      <span class="formMsg" id="formMsg" role="status"></span>
+      <button type="button" class="btn primary" id="cSend">Küldés</button>
     </div>
-    <div class="note">Nothing is sent automatically. "Send by email" opens your mail program with the contribution filled in. "Preview" only shows it on your screen until you reload.</div>
+    <p class="formNote">A Küldés gomb a painpointodat privát módon tárolja a szakdolgozatomhoz. A nyilvános rangsorban csak azután jelenik meg, hogy átnéztem és anonimizáltam.</p>
   </form>
 </dialog>
 
-<script id="embeddedCsv" type="text/plain">pain_id,interview_id,role,company_type,process,lifecycle_phase,related_meeting,occurrences_per_month,hours_per_participant,people_involved,error_cost_1_5,person_hours_per_month,priority_score,missing_input,missing_input_theme,current_workaround,consequence,evidence_basis,source_ref,data_status
-P01,I01,Systems architect,OEM,Supplier/internal change impact analysis,Development,Change Control Board,12,6,5,4,360,1440,"Up-to-date traceability from requirement to component to test across tools",Traceability & impact links,"Excel sheets and email chains to ask each domain lead","Late or incomplete impact assessment; disputed changes",Literature-supported,"arXiv:1911.12590; arXiv:2302.12155",HYPOTHETICAL
-P02,I04,Supplier systems engineer,Tier-1,Interface change coordination,Development,Interface/architecture sync,16,3,4,4,192,768,"List of all consumers of a changed signal or interface and their versions",Interface & dependency visibility,"ICD kept in Excel; ask on chat who uses a signal","Integration breakage found late at system integration",Domain-plausible (related to arXiv:2106.11187),"arXiv:2106.11187",HYPOTHETICAL
-P03,I05,Product owner,OEM,PI Planning dependency preparation,Development,PI Planning / pre-planning,0.4,20,8,3,64,192,"Current cross-team dependency map and architectural enabler readiness",Interface & dependency visibility,"Manual dependency boards built from Jira exports","Overcommitted PI; dependencies discovered mid-PI",Domain-plausible (SAFe practice),"SAFe framework.scaledagile.com",HYPOTHETICAL
-P04,I02,Safety engineer,OEM,Incremental safety analysis (HARA/FMEA) update after design change,Development,Design / safety review,8,8,3,5,192,960,"Machine-readable link between design change and affected safety goals and analyses",Traceability & impact links,"Re-run FMEA manually; keep spreadsheets per release","Outdated safety case; rework before assessment",Literature-supported,"arXiv:1911.12590",HYPOTHETICAL
-P05,I02,Safety engineer,OEM,Assembling compliance evidence for gate or ASPICE assessment,Integration & verification,Milestone gate review,1.5,40,4,4,240,960,"Continuously maintained evidence (coverage, traceability, review records)",Compliance evidence,"Evidence collected by hand in the weeks before the gate","Gate preparation crunch; findings from missing evidence",Literature-supported,"arXiv:1911.12590 (continuous compliance)",HYPOTHETICAL
-P06,I03,Purchasing technical lead,OEM,Writing and reviewing the RFQ requirements specification,Concept / early development,RFQ specification review,2,30,6,5,360,1800,"Complete verifiable requirements and interface definitions that the supplier can price",Requirement completeness & clarity,"Word templates reused from earlier projects, many review rounds","Ambiguous scope; claims and change costs later",Literature-supported,"arXiv:2303.05947; arXiv:2602.10972",HYPOTHETICAL
-P07,I03,Purchasing technical lead,OEM,Building the supplier compliance matrix,Concept / early development,Supplier proposal evaluation,2,16,4,3,128,384,"Structured supplier answers mappable to individual requirements",Structured supplier exchange,"Copying supplier answers from PDFs into Excel","Slow nomination; inconsistent scoring",Domain-plausible (no direct source),"",HYPOTHETICAL
-P08,I04,Supplier systems engineer,Tier-1,Technical clarification log with OEM,Contracting / Development,Weekly supplier technical sync,20,1.5,3,3,90,270,"Authoritative answer linked to the requirement version it concerns",Baselines & versioning,"Email threads and meeting minutes","Different parties act on different answers",Domain-plausible (no direct source),"",HYPOTHETICAL
-P09,I03,Purchasing technical lead,OEM,Aligning safety/cybersecurity responsibilities in the DIA,Contracting,Contract / DIA workshop,1,24,5,5,120,600,"Clear list of work products and evidence owned by each party",Ownership & responsibilities,"Template DIA edited manually per supplier","Gaps in the safety or cybersecurity case discovered at assessment",Domain-plausible (ISO 26262 DIA practice),"",HYPOTHETICAL
-P10,I04,Supplier systems engineer,Tier-1,Change or claim dispute against baselined requirements,Development,Supplier change/claim meeting,1.5,20,5,5,150,750,"Reliable diff between contract baseline and current requirement version",Baselines & versioning,"Manual comparison of document versions","Long disputes; strained relationship; cost overruns",Domain-plausible (no direct source),"",HYPOTHETICAL
-P11,I05,Product owner,OEM,Finding the current high-level requirement for a team story,Development,Backlog refinement,40,1,6,3,240,720,"Visibility of system-level requirements and architectural context for agile teams",Interface & dependency visibility,"Ask the systems engineer directly; search old documents","Stories written without system context; rework",Literature-supported,"arXiv:2106.11187; arXiv:2602.10972",HYPOTHETICAL
-P12,I01,Systems architect,OEM,"Specifying perception requirements (ODD, scenarios, data/annotation) for suppliers",Concept / early development,RFQ specification review,1,30,4,4,120,480,"Quantified quality requirements and measurable data/annotation specifications",Requirement completeness & clarity,"Scenario lists in documents; clarified through iterations","Mismatch of expectations between OEM and supplier",Literature-supported,"arXiv:2302.12155; arXiv:2303.05947",HYPOTHETICAL
-P13,I01,Systems architect,OEM,Preparing architecture review material,Development,Design / architecture review,2,16,3,3,96,288,"Diagrams generated from a current model instead of hand-drawn slides",Single source of truth,"Manually redraw diagrams in slides","Reviews on stale material; findings repeated",Domain-plausible (related to arXiv:2106.11187),"arXiv:2106.11187",HYPOTHETICAL
-P14,I06,Integration lead,Tier-1,"Manual synchronisation between Jira, requirements tool, Excel and models",All phases,Daily work / multiple meetings,30,1,10,3,300,900,"Single consistent source of truth with automatic sync",Single source of truth,"Copy-paste and weekly consistency checks","Inconsistent data; lost time; mistrust",Literature-supported,"arXiv:1709.00266 (immature tooling; data migration)",HYPOTHETICAL
-P15,I06,Integration lead,Tier-1,Collecting milestone and sample evidence and reconciling test reports,Integration & verification,Supplier milestone / sample review,3,12,4,3,144,432,"Test results mapped to requirements with up-to-date coverage",Compliance evidence,"Merge test reports from several tools by hand","Unclear coverage at the review; release delays",Domain-plausible (no direct source),"",HYPOTHETICAL
-P16,I05,Product owner,OEM,Clarifying who owns which requirement across teams,Development,Backlog refinement / PI Planning,6,2,8,3,96,288,"Defined ownership and responsibility for each requirement area",Ownership & responsibilities,"Escalation to the architect or line manager","Delays and duplicated or missing work",Literature-supported,"arXiv:2602.10972 (roles and responsibilities)",HYPOTHETICAL
-P17,I01,Systems architect,OEM,Cross-checking a partly maintained system model against reality,Development,Design / architecture review,20,1,6,4,120,480,"Confidence that the model is complete and current",Single source of truth,"Ask the engineers; keep parallel documents","Model is not trusted as the source of truth; benefits lost",Literature-supported,"arXiv:1709.00266 (ROI uncertainty; immature tooling)",HYPOTHETICAL
+<dialog id="techDialog" aria-labelledby="tTitle">
+  <div class="dlgHead">
+    <h2 id="tTitle">Tech stack megadása</h2>
+    <button type="button" class="close" id="tX" aria-label="Bezárás">&times;</button>
+  </div>
+  <form id="tForm" method="dialog">
+    <p class="intro">Összegyűjtöm, hogy a Magyarországon jelen lévő rendszertervezéssel foglalkozó vállalatok milyen toolokat használnak, hogy ezzel bizonyítsam a munkám relevanciáját.</p>
+
+    <label class="field"><span>Cég</span>
+      <input name="company" autofocus maxlength="120" placeholder="A cégnevet sehol nem használom, csak az iparág miatt kell (autóipar, űripar, orvostechnika)">
+    </label>
+    <label class="field"><span>Pozíció</span>
+      <input name="position" maxlength="120">
+    </label>
+    <label class="field"><span>Tech stack</span>
+      <textarea name="tech_stack" rows="3" maxlength="600" placeholder="pl. IBM Rhapsody, Doors Next Gen, Confluence, Jira, Github, ClaudeCode"></textarea>
+    </label>
+
+    <!-- Spam trap, as in the pain-point form. -->
+    <label class="hp" aria-hidden="true">Weboldal <input name="website" tabindex="-1" autocomplete="off"></label>
+
+    <div class="actions">
+      <span class="formMsg" id="tMsg" role="status"></span>
+      <button type="button" class="btn primary" id="tSend">Küldés</button>
+    </div>
+    <p class="formNote">A válaszaidat privát módon tárolom a szakdolgozatomhoz, ezen az oldalon nem jelennek meg.</p>
+  </form>
+</dialog>
+
+<script id="embeddedCsv" type="text/plain">pain_id,interview_id,process,process_step,missing_input,delivery_recommendation,affected_people,hours_monthly,hours_monthly_company,evidence_basis,source_ref,data_status
 </script>
 
 <script>
-const PHASE_ORDER = ["Concept / early development", "Contracting", "Contracting / Development", "Development", "Integration & verification", "All phases"];
-const state = { rows: [], sortKey: "priority_score", asc: false, open: new Set() };
+const state = { rows: [], sortKey: "hours_monthly", asc: false, open: new Set() };
 
 function parseCsv(text) {
   const out = []; let row = [], field = "", inQ = false;
@@ -252,93 +269,116 @@ function parseCsv(text) {
     } else field += c;
   }
   if (field !== "" || row.length) { row.push(field); out.push(row); }
-  const head = out.shift();
+  const head = (out.shift() || []).map(h => h.replace(/^﻿/, ""));
   return out.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
 }
 
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = v => Number(v) || 0;
-const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+const fmt = n => n.toLocaleString("hu-HU", { maximumFractionDigits: 1 });
+
+// Evidence values stay in English (sheet, painpoints.csv); the page shows them in Hungarian.
+const EVIDENCE_LABELS = {
+  "Practitioner-contributed": "Szakmai beküldés", "Own industrial experience": "Saját ipari tapasztalat",
+  "Literature-supported": "Szakirodalommal alátámasztott", "Domain-plausible": "Szakmailag valószínű",
+};
+// "Domain-plausible (related to arXiv:...)" -> translated prefix, original note kept.
+const evidenceLabel = v => { const [head, ...rest] = String(v).split(" ("); return (EVIDENCE_LABELS[head] || head) + (rest.length ? " (" + rest.join(" (") : ""); };
+// hours_monthly_company is optional: null when left empty.
+// Hour fields are optional: null when left empty, so "not given" never counts as 0.
+const hoursOrNull = v => String(v ?? "").trim() === "" ? null : num(v);
+const typed = r => ({ ...r, hours_monthly: hoursOrNull(r.hours_monthly), hours_monthly_company: hoursOrNull(r.hours_monthly_company) });
+const hoursCell = v => v === null ? `<span class="muted">&ndash;</span>` : fmt(v);
+const NUMERIC = new Set(["hours_monthly", "hours_monthly_company"]);
 
 function load(text) {
-  state.rows = parseCsv(text).map(r => ({ ...r, priority_score: num(r.priority_score), person_hours_per_month: num(r.person_hours_per_month), error_cost_1_5: num(r.error_cost_1_5) }));
+  state.rows = parseCsv(text).map(typed);
   state.open.clear();
-  fillSelect("fCompany", "All", [...new Set(state.rows.map(r => r.company_type))].sort());
-  fillSelect("fEvidence", "All", [...new Set(state.rows.map(r => r.evidence_basis.split(" (")[0]))].sort());
   render();
 }
 
-function fillSelect(id, allLabel, values) {
-  const el = document.getElementById(id), prev = el.value;
-  el.innerHTML = [`<option value="">${allLabel}</option>`, ...values.map(v => `<option>${esc(v)}</option>`)].join("");
-  if (values.includes(prev)) el.value = prev;
-}
-
-function filtered() {
-  const c = document.getElementById("fCompany").value, e = document.getElementById("fEvidence").value;
-  return state.rows.filter(r => (!c || r.company_type === c) && (!e || r.evidence_basis.split(" (")[0] === e));
-}
-
 function render() {
-  const rows = filtered();
-  renderKpis(rows); renderRank(rows); renderPie(rows); renderThemes(rows);
+  const rows = state.rows;
+  document.getElementById("banner").hidden = !rows.some(r => r.data_status === "HYPOTHETICAL");
+  renderSummary(rows); renderRank(rows);
 }
 
-function renderKpis(rows) {
-  const hours = rows.reduce((s, r) => s + r.person_hours_per_month, 0);
-  const lit = rows.filter(r => r.evidence_basis.startsWith("Literature")).length;
-  const k = [
-    [rows.length, "pain points"],
-    [new Set(rows.map(r => r.interview_id)).size, "interviews"],
-    [fmt(hours), "person-hours / month"],
-    [rows.length ? Math.round(100 * lit / rows.length) + "%" : "-", "literature-supported"],
-  ];
-  document.getElementById("kpis").innerHTML = k.map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+function renderSummary(rows) {
+  const el = document.getElementById("summary");
+  // No summary line while the dataset is empty; the table's own empty message is enough.
+  el.hidden = !rows.length;
+  if (!rows.length) { el.textContent = ""; return; }
+  const hours = rows.reduce((s, r) => s + (r.hours_monthly ?? 0), 0);
+  const company = rows.filter(r => r.hours_monthly_company !== null);
+  const companyHours = company.reduce((s, r) => s + r.hours_monthly_company, 0);
+  const proposed = rows.filter(r => r.delivery_recommendation).length;
+  el.innerHTML = `<b>${rows.length} painpoint</b>, <b>${new Set(rows.map(r => r.process).filter(Boolean)).size} folyamatban</b>, `
+    + `a beküldők összesen <b class="gap">${fmt(hours)} órát veszítenek havonta</b>. `
+    + (company.length ? `${company.length} painpointhoz van vállalati szintű becslés, ezek összesen <b>${fmt(companyHours)} órát</b> tesznek ki havonta. ` : "Vállalati szintű becslés még nincs. ")
+    + `A ${rows.length} painpointból ${proposed} azt is leírja, hogyan lenne jó megkapni az információt.`;
 }
 
 const COLS = [
-  ["rank", "#"], ["pain_id", "ID"], ["process", "Process"], ["lifecycle_phase", "Phase"], ["related_meeting", "Meeting"],
-  ["person_hours_per_month", "Person-h / month"], ["error_cost_1_5", "Error cost"], ["priority_score", "Priority score"], ["evidence_basis", "Evidence"],
+  ["rank", "#", "num"], ["pain_id", "Azonosító", ""], ["process", "Process", ""], ["process_step", "Pontos process-step", ""],
+  ["missing_input", "Hiányzó információ/view", ""],
+  ["hours_monthly", "Óra / hó (beküldő)", "num"], ["hours_monthly_company", "Óra / hó (vállalat)", "num"],
 ];
+
+// Column header text by key (also used as the small labels on phones).
+const colLabel = k => COLS.find(c => c[0] === k)[1];
+const orDash = v => v ? esc(v) : `<span class="muted">Nincs megadva</span>`;
+
+function detailRow(r) {
+  return `<tr class="detail"><td></td><td colspan="${COLS.length - 1}"><dl class="context">
+    <dt>Hogy lenne jó megkapni az információt?</dt><dd class="key">${orDash(r.delivery_recommendation)}</dd>
+    <dt>Kinek a munkaidejét érinti direkten?</dt><dd>${orDash(r.affected_people)}</dd>
+    <dt>Forrás</dt><dd>${esc(evidenceLabel(r.evidence_basis))}${r.source_ref ? ", " + esc(r.source_ref) : ""}</dd>
+  </dl></td></tr>`;
+}
 
 function renderRank(rows) {
   const sorted = [...rows].sort((a, b) => {
     const x = a[state.sortKey], y = b[state.sortKey];
-    const d = typeof x === "number" ? x - y : String(x).localeCompare(String(y));
+    const d = NUMERIC.has(state.sortKey) ? (x ?? -1) - (y ?? -1) : String(x).localeCompare(String(y), "hu");
     return state.asc ? d : -d;
   });
-  const byScore = [...rows].sort((a, b) => b.priority_score - a.priority_score);
-  const max = Math.max(1, ...rows.map(r => r.priority_score));
-  const head = COLS.map(([k, l]) => `<th data-k="${k}" class="${k === state.sortKey ? "sorted" + (state.asc ? " asc" : "") : ""}">${l}</th>`).join("");
-  const body = sorted.map(r => {
-    const rank = byScore.indexOf(r) + 1;
-    const lit = r.evidence_basis.startsWith("Literature");
-    const contrib = r.data_status === "CONTRIBUTED";
-    const open = state.open.has(r.pain_id);
-    return `<tr class="row" data-id="${esc(r.pain_id)}">
-      <td class="num">${rank}</td><td>${esc(r.pain_id)}</td><td>${esc(r.process)}</td><td>${esc(r.lifecycle_phase)}</td><td>${esc(r.related_meeting)}</td>
-      <td class="num">${fmt(r.person_hours_per_month)}</td><td class="num">${r.error_cost_1_5}</td>
-      <td><div class="num">${r.priority_score}</div><div class="bar"><i style="width:${100 * r.priority_score / max}%"></i></div></td>
-      <td><span class="tag ${contrib ? "contrib" : lit ? "lit" : ""}">${contrib ? "Contributed" : lit ? "Literature" : "Plausible"}</span></td></tr>` +
-      (open ? `<tr class="detail"><td></td><td colspan="8"><dl>
-        <dt>Role / company</dt><dd>${esc(r.role)} &middot; ${esc(r.company_type)} (${esc(r.interview_id)})</dd>
-        <dt>Missing input</dt><dd>${esc(r.missing_input)}</dd>
-        <dt>Current workaround</dt><dd>${esc(r.current_workaround)}</dd>
-        <dt>Consequence</dt><dd>${esc(r.consequence)}</dd>
-        <dt>Evidence</dt><dd>${esc(r.evidence_basis)}${r.source_ref ? " &mdash; " + esc(r.source_ref) : ""}</dd>
-        <dt>Volume</dt><dd>${r.occurrences_per_month}&times;/month &middot; ${r.hours_per_participant} h per participant &middot; ${r.people_involved} people</dd>
-      </dl></td></tr>` : "");
+  const byHours = [...rows].sort((a, b) => (b.hours_monthly ?? -1) - (a.hours_monthly ?? -1));
+  const max = Math.max(1, ...rows.map(r => r.hours_monthly ?? 0));
+  const head = COLS.map(([k, l, cls]) => {
+    const sortedHere = k === state.sortKey || (k === "rank" && state.sortKey === "hours_monthly" && !state.asc);
+    const aria = sortedHere ? ` aria-sort="${state.asc ? "ascending" : "descending"}"` : "";
+    return `<th class="${cls}"${aria}><button type="button" data-k="${k}">${l}</button></th>`;
   }).join("");
+  const body = sorted.map(r => {
+    const open = state.open.has(r.pain_id);
+    return `<tr class="row" data-id="${esc(r.pain_id)}" tabindex="0" aria-expanded="${open}">
+      <td class="num rank">${byHours.indexOf(r) + 1}</td>
+      <td class="pid">${esc(r.pain_id)}</td>
+      <td class="proc">${orDash(r.process)}</td>
+      <td class="step" data-label="${colLabel("process_step")}">${orDash(r.process_step)}</td>
+      <td class="text" data-label="${colLabel("missing_input")}">${orDash(r.missing_input)}</td>
+      <td class="hours" data-label="${colLabel("hours_monthly")}"><div class="hrs"><span class="val">${hoursCell(r.hours_monthly)}</span>${r.hours_monthly === null ? "" : `<span class="bar"><i style="width:${100 * r.hours_monthly / max}%"></i></span>`}</div></td>
+      <td class="num company" data-label="${colLabel("hours_monthly_company")}">${hoursCell(r.hours_monthly_company)}</td></tr>` + (open ? detailRow(r) : "");
+  }).join("") || `<tr><td class="empty" colspan="${COLS.length}">Még nincs mit rangsorolni. A painpointok átnézés után jelennek meg itt.</td></tr>`;
   const t = document.getElementById("rank");
-  t.innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+  t.innerHTML = (rows.length ? `<thead><tr>${head}</tr></thead>` : "") + `<tbody>${body}</tbody>`;
+  document.querySelector(".ranking-note").hidden = !rows.length;
   fitRankHeight();
-  t.querySelectorAll("th").forEach(th => th.onclick = () => {
-    const k = th.dataset.k; if (k === "rank") { state.sortKey = "priority_score"; state.asc = false; }
-    else if (state.sortKey === k) state.asc = !state.asc; else { state.sortKey = k; state.asc = typeof rows[0]?.[k] !== "number" ? true : false; }
-    renderRank(filtered());
+  t.querySelectorAll("thead button").forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === "rank") { state.sortKey = "hours_monthly"; state.asc = false; }
+    else if (state.sortKey === k) state.asc = !state.asc;
+    else { state.sortKey = k; state.asc = !NUMERIC.has(k); }
+    renderRank(state.rows);
   });
-  t.querySelectorAll("tr.row").forEach(tr => tr.onclick = () => {
-    const id = tr.dataset.id; state.open.has(id) ? state.open.delete(id) : state.open.add(id); renderRank(filtered());
+  t.querySelectorAll("tr.row").forEach(tr => {
+    const toggle = () => {
+      const id = tr.dataset.id; state.open.has(id) ? state.open.delete(id) : state.open.add(id);
+      renderRank(state.rows);
+      document.querySelector(`tr.row[data-id="${CSS.escape(id)}"]`)?.focus();
+    };
+    tr.onclick = toggle;
+    tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
   });
 }
 
@@ -354,132 +394,55 @@ function fitRankHeight() {
 }
 window.addEventListener("resize", fitRankHeight);
 
-const PIE_COLORS = ["#1f5fa8", "#e08a1e", "#2e9e6b", "#8a54c4", "#d1495b", "#6b7b8c", "#c9b21f", "#17a2b8", "#b5651d", "#8c9e2f"];
 
-// Donut chart: one slice per distinct label, sized by number of rows.
-function drawDonut(elId, rows, labels, title) {
-  const el = document.getElementById(elId), total = rows.length;
-  if (!total) { el.innerHTML = "<div class='note'>No data for the current filters.</div>"; return; }
-  let offset = 25; // start at 12 o'clock
-  const slices = labels.map((p, i) => {
-    const n = rows.filter(r => r.__label === p).length, pct = 100 * n / total;
-    const s = { p, n, pct, color: PIE_COLORS[i % PIE_COLORS.length], offset };
-    offset -= pct; return s;
-  });
-  const svg = `<svg viewBox="0 0 42 42" role="img" aria-label="${esc(title)}">
-    ${slices.map(s => `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${s.color}" stroke-width="9" stroke-dasharray="${s.pct} ${100 - s.pct}" stroke-dashoffset="${s.offset}"><title>${esc(s.p)}: ${s.n} (${Math.round(s.pct)}%)</title></circle>`).join("")}
-    <text class="ctr" x="21" y="22.5">${total}</text><text class="ctr2" x="21" y="27">pain points</text></svg>`;
-  const legend = `<div class="legend">${slices.map(s => `<div><i style="background:${s.color}"></i><span>${esc(s.p)}</span><b>${s.n}</b><span class="n">${Math.round(s.pct)}%</span></div>`).join("")}</div>`;
-  el.innerHTML = svg + legend;
+// Web app URL of the Google Apps Script that appends entries to the private sheet (see SETUP.md).
+const SUBMIT_URL = "";
+// Wires one form: opening, closing and its Send button. Nothing is required, but an
+// all-empty form is not sent. "name" tells the script which sheet tab the entry goes to.
+function wireForm({ name, dialogId, formId, openId, closeId, sendId, msgId, fields }) {
+  const dlg = document.getElementById(dialogId), form = document.getElementById(formId);
+  const sendBtn = document.getElementById(sendId), msg = document.getElementById(msgId);
+  const say = (m, isError = false) => { msg.textContent = m; msg.classList.toggle("error", isError); };
+
+  document.getElementById(openId).onclick = () => { say(""); dlg.showModal(); };
+  document.getElementById(closeId).onclick = () => dlg.close();
+  form.onsubmit = e => e.preventDefault();
+
+  sendBtn.onclick = async () => {
+    if (!form.reportValidity()) return;
+    if (fields.every(k => !String(form.elements[k].value).trim())) { say("Tölts ki legalább egy mezőt.", true); return; }
+    if (!SUBMIT_URL) { say("A küldés még nincs beállítva.", true); return; }
+    const d = Object.fromEntries(new FormData(form));
+    const entry = { form: name, ...Object.fromEntries([...fields, "website"].map(k => [k, String(d[k] ?? "").trim()])) };
+    sendBtn.disabled = true; say("Küldés...");
+    try {
+      // A plain-text body keeps this a "simple" request, so the browser sends no CORS preflight.
+      const res = await fetch(SUBMIT_URL, { method: "POST", body: JSON.stringify(entry) });
+      const out = await res.json();
+      if (!out.ok) { say("Nem sikerült elküldeni: " + (out.error || "a szerver elutasította."), true); return; }
+      form.reset();
+      say("Elküldve. Köszönöm a segítséged!");
+    } catch {
+      say("Nem sikerült elküldeni. Ellenőrizd az internetkapcsolatot, és próbáld újra.", true);
+    } finally {
+      sendBtn.disabled = false;
+    }
+  };
 }
 
-function renderPie(rows) {
-  const seen = [...new Set(rows.map(r => r.lifecycle_phase))];
-  const phases = [...PHASE_ORDER.filter(p => seen.includes(p)), ...seen.filter(p => !PHASE_ORDER.includes(p))];
-  drawDonut("pie", rows.map(r => ({ ...r, __label: r.lifecycle_phase })), phases, "Pain points by lifecycle phase");
-
-  const count = {};
-  rows.forEach(r => count[r.role] = (count[r.role] || 0) + 1);
-  const roles = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b));
-  drawDonut("pieRole", rows.map(r => ({ ...r, __label: r.role })), roles, "Pain points by contributor role");
-}
-
-function renderThemes(rows) {
-  const g = {};
-  rows.forEach(r => { const t = r.missing_input_theme || "Other"; g[t] = g[t] || { n: 0, s: 0 }; g[t].n++; g[t].s += r.priority_score; });
-  const list = Object.entries(g).sort((a, b) => b[1].s - a[1].s);
-  const max = Math.max(1, ...list.map(([, v]) => v.s));
-  document.getElementById("themes").innerHTML = list.map(([t, v]) =>
-    `<div class="t"><div>${esc(t)}</div><div class="bar"><i style="width:${100 * v.s / max}%"></i></div></div>`).join("");
-}
-
-document.getElementById("fCompany").onchange = render;
-document.getElementById("fEvidence").onchange = render;
-document.getElementById("file").onchange = e => {
-  const f = e.target.files[0]; if (f) f.text().then(load);
-};
-
-// Set to the address that should receive contributions.
-const CONTACT_EMAIL = "";
-const CSV_COLUMNS = ["pain_id", "interview_id", "role", "company_type", "process", "lifecycle_phase", "related_meeting", "occurrences_per_month", "hours_per_participant", "people_involved", "error_cost_1_5", "person_hours_per_month", "priority_score", "missing_input", "missing_input_theme", "current_workaround", "consequence", "evidence_basis", "source_ref", "data_status"];
-const DEFAULT_ROLES = ["Systems architect", "Systems engineer", "Safety engineer", "Cybersecurity engineer", "Product owner", "Project manager", "Purchasing technical lead", "Integration lead", "Test engineer", "Supplier systems engineer"];
-const DEFAULT_THEMES = ["Traceability & impact links", "Interface & dependency visibility", "Requirement completeness & clarity", "Baselines & versioning", "Single source of truth", "Compliance evidence", "Ownership & responsibilities", "Structured supplier exchange"];
-
-const dlg = document.getElementById("contribute"), form = document.getElementById("cForm");
-const csvCell = v => /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-
-function options(el, values, placeholder) {
-  el.innerHTML = `<option value="">${placeholder}</option>` + values.map(v => `<option>${esc(v)}</option>`).join("") + "<option>Other</option>";
-}
-
-function openForm() {
-  const roles = [...new Set([...DEFAULT_ROLES, ...state.rows.map(r => r.role)])].sort();
-  const themes = [...new Set([...DEFAULT_THEMES, ...state.rows.map(r => r.missing_input_theme).filter(Boolean)])];
-  options(document.getElementById("cRole"), roles, "Select...");
-  options(document.getElementById("cPhase"), PHASE_ORDER, "Select...");
-  options(document.getElementById("cTheme"), themes, "Not sure");
-  document.getElementById("formMsg").textContent = "";
-  dlg.showModal();
-}
-
-function buildRecord() {
-  if (!form.reportValidity()) return null;
-  const d = Object.fromEntries(new FormData(form));
-  const rec = {};
-  CSV_COLUMNS.forEach(c => rec[c] = (d[c] ?? "").toString().trim());
-  const occ = num(rec.occurrences_per_month), hrs = num(rec.hours_per_participant), ppl = num(rec.people_involved), cost = num(rec.error_cost_1_5);
-  const ph = Math.round(occ * hrs * ppl * 100) / 100;
-  Object.assign(rec, {
-    pain_id: "C" + Date.now().toString(36).toUpperCase(),
-    interview_id: "CONTRIB",
-    person_hours_per_month: String(ph),
-    priority_score: String(Math.round(ph * cost * 100) / 100),
-    missing_input_theme: rec.missing_input_theme || "Other",
-    evidence_basis: "Practitioner-contributed",
-    source_ref: "",
-    data_status: "CONTRIBUTED",
-  });
-  return rec;
-}
-
-const recordCsv = rec => CSV_COLUMNS.map(c => csvCell(rec[c])).join(",");
-const say = m => { document.getElementById("formMsg").textContent = m; };
-
-document.getElementById("openContribute").onclick = openForm;
-form.onsubmit = e => e.preventDefault();
-document.getElementById("cCancel").onclick = () => dlg.close();
-document.getElementById("cX").onclick = () => dlg.close();
-
-document.getElementById("cPreview").onclick = () => {
-  const rec = buildRecord(); if (!rec) return;
-  state.rows.push({ ...rec, priority_score: num(rec.priority_score), person_hours_per_month: num(rec.person_hours_per_month), error_cost_1_5: num(rec.error_cost_1_5) });
-  fillSelect("fCompany", "All", [...new Set(state.rows.map(r => r.company_type))].sort());
-  fillSelect("fEvidence", "All", [...new Set(state.rows.map(r => r.evidence_basis.split(" (")[0]))].sort());
-  render(); say("Added to your view (not saved or sent).");
-};
-
-document.getElementById("cCopy").onclick = () => {
-  const rec = buildRecord(); if (!rec) return;
-  navigator.clipboard.writeText(recordCsv(rec)).then(() => say("CSV row copied."), () => say("Copy not allowed here; use Download."));
-};
-
-document.getElementById("cDownload").onclick = () => {
-  const rec = buildRecord(); if (!rec) return;
-  const blob = new Blob(["\ufeff" + CSV_COLUMNS.join(",") + "\n" + recordCsv(rec) + "\n"], { type: "text/csv" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = `contribution_${rec.pain_id}.csv`; a.click();
-  URL.revokeObjectURL(a.href); say("Downloaded. Please attach the file to an email.");
-};
-
-document.getElementById("cMail").onclick = () => {
-  const rec = buildRecord(); if (!rec) return;
-  const body = "Contribution (CSV row, columns in dashboard order):\n\n" + recordCsv(rec) + "\n";
-  location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Pain point contribution " + rec.pain_id)}&body=${encodeURIComponent(body)}`;
-  say(CONTACT_EMAIL ? "Opening your mail program..." : "Opening your mail program (no recipient configured).");
-};
+// The script adds pain_id, interview_id, evidence_basis, source_ref, data_status and submitted_at.
+wireForm({
+  name: "painpoint", dialogId: "contribute", formId: "cForm", openId: "openContribute", closeId: "cX", sendId: "cSend", msgId: "formMsg",
+  fields: ["process", "process_step", "missing_input", "delivery_recommendation", "affected_people", "hours_monthly", "hours_monthly_company"],
+});
+// Tech stack (the README's preliminary step): stored privately, not shown on the page.
+wireForm({
+  name: "techstack", dialogId: "techDialog", formId: "tForm", openId: "openTech", closeId: "tX", sendId: "tSend", msgId: "tMsg",
+  fields: ["company", "position", "tech_stack"],
+});
 
 load(document.getElementById("embeddedCsv").textContent);
-fetch("painpoints_hypothetical.csv").then(r => r.ok ? r.text() : null).then(t => { if (t) load(t); }).catch(() => {});
+fetch("painpoints.csv").then(r => r.ok ? r.text() : null).then(t => { if (t) load(t); }).catch(() => {});
 </script>
 </body>
 </html>

@@ -1,0 +1,45 @@
+name: Publish dashboard to GitHub Pages
+
+# Publishes only the dashboard page and the reviewed dataset, not the rest of the repository.
+on:
+  push:
+    branches: [main]
+    paths:
+      - pain_point_dashboard/dashboard.html
+      - pain_point_dashboard/painpoints.csv
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Collect the public files
+        run: |
+          mkdir _site
+          cp pain_point_dashboard/dashboard.html _site/index.html
+          cp pain_point_dashboard/painpoints.csv _site/painpoints.csv
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

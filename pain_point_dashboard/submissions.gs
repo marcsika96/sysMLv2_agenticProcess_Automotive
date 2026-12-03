@@ -68,11 +68,12 @@ function doPost(e) {
   return reply({ ok: true });
 }
 
-// GET: the number of painpoints sent so far, shown next to the page's painpoint button.
-// Only the count leaves the sheet, never any contents, and nothing about the tech stack tab.
+// GET: how many painpoints and tech stacks were sent so far, shown next to the page's buttons.
+// Only the two counts leave the sheet, never any contents.
 function doGet() {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(FORMS.painpoint.sheet);
-  return reply({ ok: true, painpoints: sheet ? Math.max(0, sheet.getLastRow() - 1) : 0 });
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const count = form => { const sheet = book.getSheetByName(form.sheet); return sheet ? Math.max(0, sheet.getLastRow() - 1) : 0; };
+  return reply({ ok: true, painpoints: count(FORMS.painpoint), techstacks: count(FORMS.techstack) });
 }
 
 // Run once from the Apps Script editor after deploying: it triggers Google's permission

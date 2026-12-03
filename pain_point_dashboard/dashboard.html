@@ -47,7 +47,7 @@
   .hero .goal.wide { max-width: none; }
   .ask { display: grid; grid-template-columns: minmax(0, 72ch) 230px max-content; justify-content: start; gap: 12px 48px; align-items: center; padding-top: 14px; border-top: 1px solid var(--rule); }
   .ask .cta { white-space: nowrap; width: 100%; }
-  /* Painpoints sent so far, beside the painpoint button. Hidden until the sheet answers. */
+  /* Entries sent so far, beside each request button. Hidden until the sheet answers. */
   .count { display: grid; gap: 2px; }
   .count[hidden] { display: none; }
   .count span { font: 13px/1.3 var(--font-narrow); color: var(--pencil); }
@@ -99,6 +99,7 @@
     <div class="ask">
       <p class="goal">Szeretném összegyűjteném hogy a Magyarországon jelen lévő rendszertervezéssel foglalkozó vállaltok milyen toolokat használnak, hogy ezzel bizonyítsam a munkám relevanciáját.</p>
       <button class="btn cta" id="openTech" type="button">Tech stack megadása</button>
+      <p class="count" id="tsCountBox" aria-live="polite" hidden><span>eddig beadott tech stackek</span><b id="tsCount"></b></p>
     </div>
     <div class="ask">
       <p class="goal">Készíteni szeretnék egy gyűjteményt ipari tapasztalatok alapján, ami megnevez egy folyamat halmazt, amelyben egy jó rendszermodellből, vagy követelményekből generálható információ hiányzott/folyamatosan hiányzik az effektív döntéshozáshoz/haladáshoz és előállítása jelenleg hosszadalmas kétkezi munka.</p>
@@ -218,27 +219,31 @@ function wireForm({ name, dialogId, formId, openId, closeId, sendId, msgId, fiel
   };
 }
 
-// Every painpoint field is free text, up to 50 000 characters (the most a Google Sheets cell holds).
-// Number of painpoints in the sheet (the script's GET answer). If it can't be read, nothing is shown.
-async function loadCount() {
+// Painpoints and tech stacks in the sheet (the script's GET answer). A count that can't be read isn't shown.
+async function loadCounts() {
   try {
     const out = await (await fetch(SUBMIT_URL)).json();
-    if (!out.ok || !Number.isFinite(out.painpoints)) return;
-    document.getElementById("ppCount").textContent = out.painpoints.toLocaleString("hu-HU");
-    document.getElementById("ppCountBox").hidden = false;
+    if (!out.ok) return;
+    for (const [key, id] of [["painpoints", "ppCount"], ["techstacks", "tsCount"]]) {
+      if (!Number.isFinite(out[key])) continue;
+      document.getElementById(id).textContent = out[key].toLocaleString("hu-HU");
+      document.getElementById(id + "Box").hidden = false;
+    }
   } catch {}
 }
-loadCount();
+loadCounts();
 
+// Every painpoint field is free text, up to 50 000 characters (the most a Google Sheets cell holds).
 // The script adds pain_id, interview_id, evidence_basis, source_ref, data_status and submitted_at.
 wireForm({
   name: "painpoint", dialogId: "contribute", formId: "cForm", openId: "openContribute", closeId: "cX", sendId: "cSend", msgId: "formMsg",
-  onSent: loadCount,
+  onSent: loadCounts,
   fields: ["process", "process_step", "missing_input", "delivery_recommendation", "affected_people", "hours_monthly", "hours_monthly_company"],
 });
 // Tech stack (the README's preliminary step): stored privately, not shown on the page.
 wireForm({
   name: "techstack", dialogId: "techDialog", formId: "tForm", openId: "openTech", closeId: "tX", sendId: "tSend", msgId: "tMsg",
+  onSent: loadCounts,
   fields: ["company", "position", "tech_stack"],
 });
 </script>

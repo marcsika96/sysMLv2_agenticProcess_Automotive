@@ -6,11 +6,11 @@
 // The page sends a "form" field naming which form it came from. Entries without it are
 // treated as pain points (older page versions).
 
-const MAX_LENGTH = 1000;
+// Every value is stored as text, at most 50 000 characters: the most a Google Sheets cell holds.
+const MAX_LENGTH = 50000;
 
 const FORMS = {
-  // Pain points. The column order matches painpoints.csv, plus submitted_at at the end,
-  // so reviewed rows can be copied into painpoints.csv after anonymising them.
+  // Pain points. All fields are free text, the hours too.
   painpoint: {
     sheet: "Submissions",
     columns: ["pain_id", "interview_id", "process", "process_step", "missing_input",
@@ -18,7 +18,6 @@ const FORMS = {
       "data_status", "submitted_at"],
     // Fields the form sends. None is required, but an entry with all of them empty is rejected.
     fields: ["process", "process_step", "missing_input", "delivery_recommendation", "affected_people", "hours_monthly", "hours_monthly_company"],
-    numeric: ["hours_monthly", "hours_monthly_company"],
     // Fields the sender may not set are filled in here.
     fixed: () => ({
       pain_id: "C" + Date.now().toString(36).toUpperCase(),
@@ -33,7 +32,6 @@ const FORMS = {
     sheet: "TechStack",
     columns: ["company", "position", "tech_stack", "submitted_at"],
     fields: ["company", "position", "tech_stack"],
-    numeric: [],
     fixed: () => ({}),
   },
 };
@@ -52,10 +50,6 @@ function doPost(e) {
   if (!form) return reply({ ok: false, error: "ismeretlen űrlap." });
 
   if (form.fields.every(key => !text(data[key]))) return reply({ ok: false, error: "üres űrlap." });
-  for (const key of form.numeric) {
-    const v = text(data[key]);
-    if (v && !(Number(v) >= 0)) return reply({ ok: false, error: "érvénytelen szám (" + key + ")." });
-  }
 
   // Only the form's own fields are taken from the sender.
   const row = form.fixed();
@@ -66,9 +60,7 @@ function doPost(e) {
   try {
     getSheet(form).appendRow(form.columns.map(key => {
       if (key === "submitted_at") return new Date();
-      const v = text(row[key]);
-      if (form.numeric.indexOf(key) >= 0) return v === "" ? "" : Number(v);
-      return safe(v);
+      return asText(text(row[key]));
     }));
   } finally {
     lock.releaseLock();
@@ -97,9 +89,10 @@ function text(v) {
   return v === undefined || v === null ? "" : String(v).trim().slice(0, MAX_LENGTH);
 }
 
-// Stops text that starts with = + - @ from being read as a spreadsheet formula.
-function safe(v) {
-  return /^[=+\-@]/.test(v) ? "'" + v : v;
+// The leading apostrophe makes Sheets keep the value exactly as typed: never a number,
+// date or formula (so "=..." can't run). It is not part of the cell's value and isn't shown.
+function asText(v) {
+  return v === "" ? "" : "'" + v;
 }
 
 function reply(obj) {

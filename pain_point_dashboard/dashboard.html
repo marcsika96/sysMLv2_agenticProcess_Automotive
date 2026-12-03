@@ -47,50 +47,6 @@
   .hero .goal.wide { max-width: none; }
   .ask { display: grid; grid-template-columns: minmax(0, 72ch) 230px; justify-content: start; gap: 12px 48px; align-items: center; padding-top: 14px; border-top: 1px solid var(--rule); }
   .ask .cta { white-space: nowrap; width: 100%; }
-  .summary { margin: 0; max-width: 80ch; font-size: 16px; }
-  .summary b { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .summary .gap { color: var(--redline); font-weight: 600; }
-
-  .banner { border-left: 4px solid var(--redline); background: var(--redline-soft); padding: 10px 14px; font-weight: 600; }
-
-  /* Ranking */
-  .ranking h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; font-weight: 600; }
-  .ranking-note { margin: 10px 0 0; color: var(--pencil); font-size: 13px; }
-
-  #rankScroll { overflow: auto; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
-  thead th { position: sticky; top: 0; z-index: 1; background: var(--sheet); box-shadow: inset 0 -1px 0 var(--frame);
-             font: 600 13px/1.3 var(--font-narrow); color: var(--pencil); white-space: nowrap; }
-  thead th button { all: unset; cursor: pointer; }
-  thead th button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  thead th[aria-sort="descending"] button::after { content: " \25BE"; }
-  thead th[aria-sort="ascending"] button::after { content: " \25B4"; }
-  tbody tr.row { cursor: pointer; }
-  tbody tr.row:hover td { background: color-mix(in srgb, var(--rule) 35%, transparent); }
-  tbody tr.row[aria-expanded="true"] td { border-bottom-color: transparent; }
-  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .rank { color: var(--pencil); width: 2.5em; }
-  .pid { color: var(--pencil); white-space: nowrap; }
-  .proc { font-weight: 600; min-width: 140px; }
-  .step { min-width: 120px; }
-  .text { min-width: 160px; }
-  .hours { min-width: 150px; }
-  .hrs { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; align-items: center; }
-  .hrs .val { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
-  .bar { height: 6px; }
-  .bar { display: block; }
-  .bar i { display: block; height: 100%; background: var(--redline); border-radius: 0 4px 4px 0; min-width: 2px; }
-  .muted { color: var(--pencil); }
-  td.empty { padding: 28px 20px; color: var(--pencil); cursor: default; border: 1px dashed var(--frame); }
-
-  /* Expanded row: delivery recommendation and context. */
-  tr.detail td { padding: 2px 10px 18px; }
-  .context { display: grid; grid-template-columns: max-content minmax(0, 60ch); gap: 4px 16px; margin: 0; font-size: 14px; }
-  .context dt { margin: 0; padding-top: 1px; font: 600 13px/1.3 var(--font-narrow); color: var(--pencil); }
-  .context dd { margin: 0; }
-  .context .key { font-size: 15px; font-weight: 600; }
-
 
   /* Buttons and form */
   button { font: inherit; }
@@ -126,22 +82,6 @@
     .hero h1 { font-size: 34px; }
     .ask { grid-template-columns: minmax(0, 1fr); }
     .pair { grid-template-columns: 1fr; }
-    #rank thead { display: none; }
-    #rank, #rank tbody, #rank tr, #rank td { display: block; width: 100%; }
-    #rank tr.row { padding: 12px 0; border-bottom: 1px solid var(--rule); }
-    #rank tr.row[aria-expanded="true"] { border-bottom-color: transparent; }
-    #rank td { border: none; padding: 2px 0; min-width: 0; text-align: left; }
-    #rank td.rank, #rank td.pid { display: inline-block; width: auto; margin-right: 8px; }
-    #rank td.rank::before { content: "#"; }
-    #rank td.proc { padding-bottom: 6px; }
-    #rank td[data-label]::before { content: attr(data-label); display: block; font: 600 12px/1.3 var(--font-narrow); color: var(--pencil); }
-    #rank .hours { max-width: 260px; }
-    #rank .hrs { grid-template-columns: auto minmax(0, 1fr); }
-    #rank tr.detail { padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
-    #rank tr.detail td:first-child { display: none; }
-    #rank tr.detail td { padding: 4px 0 0; }
-    .context { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-    .context dd { margin-bottom: 8px; }
   }
 </style>
 </head>
@@ -160,16 +100,6 @@
       <button class="btn primary cta" id="openContribute" type="button">Painpoint hozzáadása</button>
     </div>
   </header>
-
-  <div class="banner" id="banner" hidden>Ezek a sorok kitaláltak: szemléltető adatok, nem interjúeredmények és nem saját tapasztalatok. Ne mutasd be őket eredményként.</div>
-
-  <p class="summary" id="summary"></p>
-
-  <section class="ranking" aria-labelledby="rankTitle">
-    <h2 id="rankTitle">Rangsor a havonta elvesztett órák alapján</h2>
-    <div id="rankScroll"><table id="rank"></table></div>
-    <p class="ranking-note">Az órák havonta értendők: a beküldő saját ideje, illetve ha megadta, a teljes vállalaté. Oszlopra kattintva rendezhetsz, sorra kattintva megjelenik, hogyan lenne jó megkapni az információt, és kiknek a munkaidejét érinti.</p>
-  </section>
 </div>
 
 <dialog id="contribute" aria-labelledby="dlgTitle">
@@ -182,26 +112,26 @@
     <p class="warn">Ne írj bele bizalmas információt, se projekt-, termék- vagy személyneveket. A painpointokat csak anonimizálva használom fel.</p>
 
     <label class="field"><span>Process</span>
-      <input name="process" autofocus maxlength="160" placeholder="pl. Interfészváltozás koordinálása">
+      <input name="process" autofocus maxlength="50000" placeholder="pl. Interfészváltozás koordinálása">
     </label>
     <label class="field"><span>Pontos process-step</span>
-      <input name="process_step" maxlength="160" placeholder="pl. Weekly CCB meeting; Requirements review; Architektúra Acquisition with Customer">
+      <input name="process_step" maxlength="50000" placeholder="pl. Weekly CCB meeting; Requirements review; Architektúra Acquisition with Customer">
     </label>
     <label class="field"><span>Milyen információ/view hiányzott</span>
-      <textarea name="missing_input" rows="2" maxlength="300" placeholder="pl. A rendszer arcihtektúrának egy leegyszerűsített verziója amit lehet managereknek prezentálni"></textarea>
+      <textarea name="missing_input" rows="2" maxlength="50000" placeholder="pl. A rendszer arcihtektúrának egy leegyszerűsített verziója amit lehet managereknek prezentálni"></textarea>
     </label>
     <label class="field"><span>Hogy lenne jó megkapni az információt?</span>
-      <textarea name="delivery_recommendation" rows="2" maxlength="400" placeholder="pl. A view linkje a meeting meghívóba; Jira-komment a ticketre; Frissüljön egy követett confluence page"></textarea>
+      <textarea name="delivery_recommendation" rows="2" maxlength="50000" placeholder="pl. A view linkje a meeting meghívóba; Jira-komment a ticketre; Frissüljön egy követett confluence page"></textarea>
     </label>
     <label class="field"><span>Kinek a munkaidejét érinti direkten?</span>
-      <input name="affected_people" maxlength="160" placeholder="pl. 5 product owner + 1 product manager + 1 system engineer">
+      <input name="affected_people" maxlength="50000" placeholder="pl. 5 product owner + 1 product manager + 1 system engineer">
     </label>
     <div class="pair">
     <label class="field"><span>Hány óra havonta neked</span>
-      <input name="hours_monthly" type="number" min="0" step="0.5">
+      <input name="hours_monthly" maxlength="50000">
     </label>
     <label class="field"><span>Hány óra havonta, a teljes vállalatnak</span>
-      <input name="hours_monthly_company" type="number" min="0" step="1">
+      <input name="hours_monthly_company" maxlength="50000">
     </label>
     </div>
 
@@ -212,7 +142,7 @@
       <span class="formMsg" id="formMsg" role="status"></span>
       <button type="button" class="btn primary" id="cSend">Küldés</button>
     </div>
-    <p class="formNote">A Küldés gomb a painpointodat privát módon tárolja a szakdolgozatomhoz. A nyilvános rangsorban csak azután jelenik meg, hogy átnéztem és anonimizáltam.</p>
+    <p class="formNote">A Küldés gomb a painpointodat privát módon tárolja a szakdolgozatomhoz.</p>
   </form>
 </dialog>
 
@@ -245,156 +175,7 @@
   </form>
 </dialog>
 
-<script id="embeddedCsv" type="text/plain">pain_id,interview_id,process,process_step,missing_input,delivery_recommendation,affected_people,hours_monthly,hours_monthly_company,evidence_basis,source_ref,data_status
-</script>
-
 <script>
-const state = { rows: [], sortKey: "hours_monthly", asc: false, open: new Set() };
-
-function parseCsv(text) {
-  const out = []; let row = [], field = "", inQ = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (inQ) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') inQ = false;
-      else field += c;
-    } else if (c === '"') inQ = true;
-    else if (c === ",") { row.push(field); field = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(field); field = "";
-      if (row.length > 1 || row[0] !== "") out.push(row);
-      row = [];
-    } else field += c;
-  }
-  if (field !== "" || row.length) { row.push(field); out.push(row); }
-  const head = (out.shift() || []).map(h => h.replace(/^﻿/, ""));
-  return out.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
-}
-
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const num = v => Number(v) || 0;
-const fmt = n => n.toLocaleString("hu-HU", { maximumFractionDigits: 1 });
-
-// Evidence values stay in English (sheet, painpoints.csv); the page shows them in Hungarian.
-const EVIDENCE_LABELS = {
-  "Practitioner-contributed": "Szakmai beküldés", "Own industrial experience": "Saját ipari tapasztalat",
-  "Literature-supported": "Szakirodalommal alátámasztott", "Domain-plausible": "Szakmailag valószínű",
-};
-// "Domain-plausible (related to arXiv:...)" -> translated prefix, original note kept.
-const evidenceLabel = v => { const [head, ...rest] = String(v).split(" ("); return (EVIDENCE_LABELS[head] || head) + (rest.length ? " (" + rest.join(" (") : ""); };
-// hours_monthly_company is optional: null when left empty.
-// Hour fields are optional: null when left empty, so "not given" never counts as 0.
-const hoursOrNull = v => String(v ?? "").trim() === "" ? null : num(v);
-const typed = r => ({ ...r, hours_monthly: hoursOrNull(r.hours_monthly), hours_monthly_company: hoursOrNull(r.hours_monthly_company) });
-const hoursCell = v => v === null ? `<span class="muted">&ndash;</span>` : fmt(v);
-const NUMERIC = new Set(["hours_monthly", "hours_monthly_company"]);
-
-function load(text) {
-  state.rows = parseCsv(text).map(typed);
-  state.open.clear();
-  render();
-}
-
-function render() {
-  const rows = state.rows;
-  document.getElementById("banner").hidden = !rows.some(r => r.data_status === "HYPOTHETICAL");
-  renderSummary(rows); renderRank(rows);
-}
-
-function renderSummary(rows) {
-  const el = document.getElementById("summary");
-  // No summary line while the dataset is empty; the table's own empty message is enough.
-  el.hidden = !rows.length;
-  if (!rows.length) { el.textContent = ""; return; }
-  const hours = rows.reduce((s, r) => s + (r.hours_monthly ?? 0), 0);
-  const company = rows.filter(r => r.hours_monthly_company !== null);
-  const companyHours = company.reduce((s, r) => s + r.hours_monthly_company, 0);
-  const proposed = rows.filter(r => r.delivery_recommendation).length;
-  el.innerHTML = `<b>${rows.length} painpoint</b>, <b>${new Set(rows.map(r => r.process).filter(Boolean)).size} folyamatban</b>, `
-    + `a beküldők összesen <b class="gap">${fmt(hours)} órát veszítenek havonta</b>. `
-    + (company.length ? `${company.length} painpointhoz van vállalati szintű becslés, ezek összesen <b>${fmt(companyHours)} órát</b> tesznek ki havonta. ` : "Vállalati szintű becslés még nincs. ")
-    + `A ${rows.length} painpointból ${proposed} azt is leírja, hogyan lenne jó megkapni az információt.`;
-}
-
-const COLS = [
-  ["rank", "#", "num"], ["pain_id", "Azonosító", ""], ["process", "Process", ""], ["process_step", "Pontos process-step", ""],
-  ["missing_input", "Hiányzó információ/view", ""],
-  ["hours_monthly", "Óra / hó (beküldő)", "num"], ["hours_monthly_company", "Óra / hó (vállalat)", "num"],
-];
-
-// Column header text by key (also used as the small labels on phones).
-const colLabel = k => COLS.find(c => c[0] === k)[1];
-const orDash = v => v ? esc(v) : `<span class="muted">Nincs megadva</span>`;
-
-function detailRow(r) {
-  return `<tr class="detail"><td></td><td colspan="${COLS.length - 1}"><dl class="context">
-    <dt>Hogy lenne jó megkapni az információt?</dt><dd class="key">${orDash(r.delivery_recommendation)}</dd>
-    <dt>Kinek a munkaidejét érinti direkten?</dt><dd>${orDash(r.affected_people)}</dd>
-    <dt>Forrás</dt><dd>${esc(evidenceLabel(r.evidence_basis))}${r.source_ref ? ", " + esc(r.source_ref) : ""}</dd>
-  </dl></td></tr>`;
-}
-
-function renderRank(rows) {
-  const sorted = [...rows].sort((a, b) => {
-    const x = a[state.sortKey], y = b[state.sortKey];
-    const d = NUMERIC.has(state.sortKey) ? (x ?? -1) - (y ?? -1) : String(x).localeCompare(String(y), "hu");
-    return state.asc ? d : -d;
-  });
-  const byHours = [...rows].sort((a, b) => (b.hours_monthly ?? -1) - (a.hours_monthly ?? -1));
-  const max = Math.max(1, ...rows.map(r => r.hours_monthly ?? 0));
-  const head = COLS.map(([k, l, cls]) => {
-    const sortedHere = k === state.sortKey || (k === "rank" && state.sortKey === "hours_monthly" && !state.asc);
-    const aria = sortedHere ? ` aria-sort="${state.asc ? "ascending" : "descending"}"` : "";
-    return `<th class="${cls}"${aria}><button type="button" data-k="${k}">${l}</button></th>`;
-  }).join("");
-  const body = sorted.map(r => {
-    const open = state.open.has(r.pain_id);
-    return `<tr class="row" data-id="${esc(r.pain_id)}" tabindex="0" aria-expanded="${open}">
-      <td class="num rank">${byHours.indexOf(r) + 1}</td>
-      <td class="pid">${esc(r.pain_id)}</td>
-      <td class="proc">${orDash(r.process)}</td>
-      <td class="step" data-label="${colLabel("process_step")}">${orDash(r.process_step)}</td>
-      <td class="text" data-label="${colLabel("missing_input")}">${orDash(r.missing_input)}</td>
-      <td class="hours" data-label="${colLabel("hours_monthly")}"><div class="hrs"><span class="val">${hoursCell(r.hours_monthly)}</span>${r.hours_monthly === null ? "" : `<span class="bar"><i style="width:${100 * r.hours_monthly / max}%"></i></span>`}</div></td>
-      <td class="num company" data-label="${colLabel("hours_monthly_company")}">${hoursCell(r.hours_monthly_company)}</td></tr>` + (open ? detailRow(r) : "");
-  }).join("") || `<tr><td class="empty" colspan="${COLS.length}">Még nincs mit rangsorolni. A painpointok átnézés után jelennek meg itt.</td></tr>`;
-  const t = document.getElementById("rank");
-  t.innerHTML = (rows.length ? `<thead><tr>${head}</tr></thead>` : "") + `<tbody>${body}</tbody>`;
-  document.querySelector(".ranking-note").hidden = !rows.length;
-  fitRankHeight();
-  t.querySelectorAll("thead button").forEach(b => b.onclick = () => {
-    const k = b.dataset.k;
-    if (k === "rank") { state.sortKey = "hours_monthly"; state.asc = false; }
-    else if (state.sortKey === k) state.asc = !state.asc;
-    else { state.sortKey = k; state.asc = !NUMERIC.has(k); }
-    renderRank(state.rows);
-  });
-  t.querySelectorAll("tr.row").forEach(tr => {
-    const toggle = () => {
-      const id = tr.dataset.id; state.open.has(id) ? state.open.delete(id) : state.open.add(id);
-      renderRank(state.rows);
-      document.querySelector(`tr.row[data-id="${CSS.escape(id)}"]`)?.focus();
-    };
-    tr.onclick = toggle;
-    tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
-  });
-}
-
-const VISIBLE_RANK_ROWS = 5;
-
-// Limits the table's visible height to the header plus the first N collapsed rows.
-function fitRankHeight() {
-  const box = document.getElementById("rankScroll"), t = document.getElementById("rank");
-  const rows = [...t.querySelectorAll("tbody tr.row")];
-  box.style.maxHeight = rows.length > VISIBLE_RANK_ROWS
-    ? Math.ceil(t.tHead.offsetHeight + rows.slice(0, VISIBLE_RANK_ROWS).reduce((h, r) => h + r.offsetHeight, 0) + 1) + "px"
-    : "";
-}
-window.addEventListener("resize", fitRankHeight);
-
-
 // Web app URL of the Google Apps Script that appends entries to the private sheet (see SETUP.md).
 const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbyrmh4nZ6MqqcMU2crxLbL8-dvbxRKaAGpUnJr_LF88EeaTttCf_RGpjsDof9Sy_A3buw/exec";
 // Wires one form: opening, closing and its Send button. Nothing is required, but an
@@ -430,6 +211,7 @@ function wireForm({ name, dialogId, formId, openId, closeId, sendId, msgId, fiel
   };
 }
 
+// Every painpoint field is free text, up to 50 000 characters (the most a Google Sheets cell holds).
 // The script adds pain_id, interview_id, evidence_basis, source_ref, data_status and submitted_at.
 wireForm({
   name: "painpoint", dialogId: "contribute", formId: "cForm", openId: "openContribute", closeId: "cX", sendId: "cSend", msgId: "formMsg",
@@ -440,9 +222,6 @@ wireForm({
   name: "techstack", dialogId: "techDialog", formId: "tForm", openId: "openTech", closeId: "tX", sendId: "tSend", msgId: "tMsg",
   fields: ["company", "position", "tech_stack"],
 });
-
-load(document.getElementById("embeddedCsv").textContent);
-fetch("painpoints.csv").then(r => r.ok ? r.text() : null).then(t => { if (t) load(t); }).catch(() => {});
 </script>
 </body>
 </html>

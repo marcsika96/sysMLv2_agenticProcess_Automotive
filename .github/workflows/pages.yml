@@ -1,12 +1,11 @@
 name: Publish dashboard to GitHub Pages
 
-# Publishes only the dashboard page and the reviewed dataset, not the rest of the repository.
+# Publishes only the dashboard page, not the rest of the repository.
 on:
   push:
     branches: [main]
     paths:
       - pain_point_dashboard/dashboard.html
-      - pain_point_dashboard/painpoints.csv
   workflow_dispatch:
 
 permissions:
@@ -32,7 +31,6 @@ jobs:
         run: |
           mkdir _site
           cp pain_point_dashboard/dashboard.html _site/index.html
-          cp pain_point_dashboard/painpoints.csv _site/painpoints.csv
 
       - uses: actions/configure-pages@v5
 

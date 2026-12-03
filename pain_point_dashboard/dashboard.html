@@ -45,8 +45,13 @@
   .hero h1 { margin: 0 0 4px; font: 700 48px/1.02 var(--font-narrow); letter-spacing: -0.005em; }
   .hero .goal { margin: 0; max-width: 72ch; font-size: 16px; }
   .hero .goal.wide { max-width: none; }
-  .ask { display: grid; grid-template-columns: minmax(0, 72ch) 230px; justify-content: start; gap: 12px 48px; align-items: center; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .ask { display: grid; grid-template-columns: minmax(0, 72ch) 230px max-content; justify-content: start; gap: 12px 48px; align-items: center; padding-top: 14px; border-top: 1px solid var(--rule); }
   .ask .cta { white-space: nowrap; width: 100%; }
+  /* Painpoints sent so far, beside the painpoint button. Hidden until the sheet answers. */
+  .count { display: grid; gap: 2px; }
+  .count[hidden] { display: none; }
+  .count span { font: 13px/1.3 var(--font-narrow); color: var(--pencil); }
+  .count b { font: 600 26px/1.1 var(--font-narrow); font-variant-numeric: tabular-nums; }
 
   /* Buttons and form */
   button { font: inherit; }
@@ -98,6 +103,7 @@
     <div class="ask">
       <p class="goal">Készíteni szeretnék egy gyűjteményt ipari tapasztalatok alapján, ami megnevez egy folyamat halmazt, amelyben egy jó rendszermodellből, vagy követelményekből generálható információ hiányzott/folyamatosan hiányzik az effektív döntéshozáshoz/haladáshoz és előállítása jelenleg hosszadalmas kétkezi munka.</p>
       <button class="btn primary cta" id="openContribute" type="button">Painpoint hozzáadása</button>
+      <p class="count" id="ppCountBox" aria-live="polite" hidden><span>eddig beadott painpointok</span><b id="ppCount"></b></p>
     </div>
   </header>
 </div>
@@ -180,7 +186,7 @@
 const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbyrmh4nZ6MqqcMU2crxLbL8-dvbxRKaAGpUnJr_LF88EeaTttCf_RGpjsDof9Sy_A3buw/exec";
 // Wires one form: opening, closing and its Send button. Nothing is required, but an
 // all-empty form is not sent. "name" tells the script which sheet tab the entry goes to.
-function wireForm({ name, dialogId, formId, openId, closeId, sendId, msgId, fields }) {
+function wireForm({ name, dialogId, formId, openId, closeId, sendId, msgId, fields, onSent }) {
   const dlg = document.getElementById(dialogId), form = document.getElementById(formId);
   const sendBtn = document.getElementById(sendId), msg = document.getElementById(msgId);
   const say = (m, isError = false) => { msg.textContent = m; msg.classList.toggle("error", isError); };
@@ -202,6 +208,7 @@ function wireForm({ name, dialogId, formId, openId, closeId, sendId, msgId, fiel
       const out = await res.json();
       if (!out.ok) { say("Nem sikerült elküldeni: " + (out.error || "a szerver elutasította."), true); return; }
       form.reset();
+      onSent?.();
       say("Elküldve. Köszönöm a segítséged!");
     } catch {
       say("Nem sikerült elküldeni. Ellenőrizd az internetkapcsolatot, és próbáld újra.", true);
@@ -212,9 +219,21 @@ function wireForm({ name, dialogId, formId, openId, closeId, sendId, msgId, fiel
 }
 
 // Every painpoint field is free text, up to 50 000 characters (the most a Google Sheets cell holds).
+// Number of painpoints in the sheet (the script's GET answer). If it can't be read, nothing is shown.
+async function loadCount() {
+  try {
+    const out = await (await fetch(SUBMIT_URL)).json();
+    if (!out.ok || !Number.isFinite(out.painpoints)) return;
+    document.getElementById("ppCount").textContent = out.painpoints.toLocaleString("hu-HU");
+    document.getElementById("ppCountBox").hidden = false;
+  } catch {}
+}
+loadCount();
+
 // The script adds pain_id, interview_id, evidence_basis, source_ref, data_status and submitted_at.
 wireForm({
   name: "painpoint", dialogId: "contribute", formId: "cForm", openId: "openContribute", closeId: "cX", sendId: "cSend", msgId: "formMsg",
+  onSent: loadCount,
   fields: ["process", "process_step", "missing_input", "delivery_recommendation", "affected_people", "hours_monthly", "hours_monthly_company"],
 });
 // Tech stack (the README's preliminary step): stored privately, not shown on the page.

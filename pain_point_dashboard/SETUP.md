@@ -1,6 +1,6 @@
 # Setting up the dashboard
 
-The dashboard is a static page on GitHub Pages. The page has two forms: pain points, and tech stack (company, position, tools; the README’s preliminary step). Entries from both go to a private Google Sheet through a small Google Apps Script ([submissions.gs](submissions.gs)): pain points to the **Submissions** tab, tech stack answers to the **TechStack** tab. The script creates both tabs itself. Every value is stored as text, up to 50 000 characters (the Google Sheets cell limit). Nothing that is sent appears on the page.
+The dashboard is a static page on GitHub Pages. The page has two forms: pain points, and tech stack (company, position, tools; the README’s preliminary step). Entries from both go to a private Google Sheet through a small Google Apps Script ([submissions.gs](submissions.gs)): pain points to the **Submissions** tab, tech stack answers to the **TechStack** tab. The script creates both tabs itself. Every value is stored as text, up to 50 000 characters (the Google Sheets cell limit). Nothing that is sent appears on the page, except the number of painpoints so far: a GET to the script returns only the row count of the **Submissions** tab, shown next to the painpoint button.
 
 ## 1. Create the private sheet and the script
 

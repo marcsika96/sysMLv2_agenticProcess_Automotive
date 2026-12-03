@@ -68,6 +68,13 @@ function doPost(e) {
   return reply({ ok: true });
 }
 
+// GET: the number of painpoints sent so far, shown next to the page's painpoint button.
+// Only the count leaves the sheet, never any contents, and nothing about the tech stack tab.
+function doGet() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(FORMS.painpoint.sheet);
+  return reply({ ok: true, painpoints: sheet ? Math.max(0, sheet.getLastRow() - 1) : 0 });
+}
+
 // Run once from the Apps Script editor after deploying: it triggers Google's permission
 // prompt (needed before the web app can write) and creates both tabs with their headers.
 function setup() {
